@@ -1,0 +1,2 @@
+import{i as s}from"./request-DU6miQ58.js";const t=e=>s.post("/user/code",null,{params:{phone:e}}),n=e=>s.post("/user/login",e),g=()=>s.get("/shop-type/list"),r=e=>s.get("/blog/hot",{params:{current:e}}),a=e=>s.put("/blog/like/"+e),l=e=>s.get("/blog/"+e),c=e=>s.get(e?`/user/${e}`:"/user/me"),i=()=>s.get("/blog/of/me"),u=e=>s.get(`/user/info/${e}`);export{t as a,r as b,a as c,l as d,i as e,u as f,c as g,g as i,n as u};
+//# sourceMappingURL=user-BuPYr0SX.js.map

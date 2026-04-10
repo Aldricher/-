@@ -1,0 +1,127 @@
+<template>
+  <div class="addBrand-container">
+    <HeadLable :title="title" :goback="true" />
+    <div class="container">
+      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" :inline="false" label-width="180px" class="demo-ruleForm">
+        <el-form-item label="账号:" prop="username">
+          <el-input v-model="ruleForm.username" placeholder="请输入账号" maxlength="20" />
+        </el-form-item>
+        <el-form-item label="员工姓名:" prop="name">
+          <el-input v-model="ruleForm.name" placeholder="请输入员工姓名" maxlength="12" />
+        </el-form-item>
+        <el-form-item label="手机号:" prop="phone">
+          <el-input v-model="ruleForm.phone" placeholder="请输入手机号" maxlength="11" />
+        </el-form-item>
+        <el-form-item label="性别:" prop="sex">
+          <el-radio-group v-model="ruleForm.sex">
+            <el-radio label="男" />
+            <el-radio label="女" />
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="身份证号:" prop="idNumber" class="idNumber">
+          <el-input v-model="ruleForm.idNumber" placeholder="请输入身份证号" maxlength="20" />
+        </el-form-item>
+        <div class="subBox address">
+          <el-button @click="router.push('/admin/employee')">取消</el-button>
+          <el-button type="primary" :class="{ continue: actionType === 'add' }" @click="submitForm(false)">保存</el-button>
+          <el-button v-if="actionType == 'add'" type="primary" @click="submitForm(true)">保存并继续添加</el-button>
+        </div>
+      </el-form>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import type { FormInstance } from 'element-plus'
+import { queryEmployeeById, addEmployee, editEmployee } from '@sky/api/employee'
+
+const route = useRoute()
+const router = useRouter()
+
+const title = ref('添加员工')
+const actionType = ref('')
+const ruleFormRef = ref<FormInstance>()
+const ruleForm = reactive({ name: '', phone: '', sex: '男', idNumber: '', username: '' })
+
+function isCellPhone(val: string) { return /^1(3|4|5|6|7|8)\d{9}$/.test(val) }
+function checkphone(rule: any, value: any, callback: any) {
+  if (!value) callback(new Error('请输入手机号'))
+  else if (!isCellPhone(value)) callback(new Error('请输入正确的手机号!'))
+  else callback()
+}
+function validID(rule: any, value: any, callback: any) {
+  const reg = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/
+  if (!value) callback(new Error('请输入身份证号码'))
+  else if (reg.test(value)) callback()
+  else callback(new Error('身份证号码不正确'))
+}
+
+const rules = {
+  name: [{ required: true, validator: (r: any, v: string, cb: Function) => { if (!v) cb(new Error('请输入员工姓名')); else cb() }, trigger: 'blur' }],
+  username: [{ required: true, validator: (r: any, v: string, cb: Function) => { if (!v) cb(new Error('请输入账号')); else if (!/^([a-z]|[0-9]){3,20}$/.test(v)) cb(new Error('账号输入不符，请输入3-20个字符')); else cb() }, trigger: 'blur' }],
+  phone: [{ required: true, validator: checkphone, trigger: 'blur' }],
+  idNumber: [{ required: true, validator: validID, trigger: 'blur' }]
+}
+
+async function init() {
+  const id = route.query.id
+  queryEmployeeById(id).then((res: any) => {
+    if (res.data.code === 1) {
+      Object.assign(ruleForm, res.data.data)
+      ruleForm.sex = res.data.data.sex === '0' ? '女' : '男'
+    } else {
+      ElMessage.error(res.data.msg)
+    }
+  })
+}
+
+function submitForm(st: boolean) {
+  ruleFormRef.value?.validate((valid) => {
+    if (valid) {
+      const params = { ...ruleForm, sex: ruleForm.sex === '女' ? '0' : '1' }
+      if (actionType.value === 'add') {
+        addEmployee(params).then((res: any) => {
+          if (res.data.code === 1) {
+            ElMessage.success('员工添加成功！')
+            if (!st) { router.push({ path: '/admin/employee' }) }
+            else { Object.assign(ruleForm, { username: '', name: '', phone: '', sex: '男', idNumber: '' }) }
+          } else { ElMessage.error(res.data.msg) }
+        }).catch(() => {})
+      } else {
+        editEmployee(params).then((res: any) => {
+          if (res.data.code === 1) { ElMessage.success('员工信息修改成功！'); router.push({ path: '/admin/employee' }) }
+          else { ElMessage.error(res.data.msg) }
+        }).catch(() => {})
+      }
+    }
+  })
+}
+
+// init
+actionType.value = route.query.id ? 'edit' : 'add'
+if (route.query.id) { title.value = '修改员工信息'; init() }
+</script>
+
+<style lang="scss" scoped>
+.addBrand {
+  &-container {
+    margin: 30px;
+    margin-top: 0px;
+    .HeadLable { background-color: transparent; margin-bottom: 0px; padding-left: 0px; }
+    .container {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      padding: 30px;
+      border-radius: 4px;
+      .subBox { padding-top: 30px; text-align: center; border-top: solid 1px $gray-5; }
+    }
+    .idNumber { margin-bottom: 39px; }
+    .el-form-item { margin-bottom: 29px; }
+    .el-input { width: 293px; }
+  }
+}
+</style>

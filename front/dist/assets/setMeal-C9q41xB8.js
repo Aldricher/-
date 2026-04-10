@@ -1,0 +1,2 @@
+import{ae as t}from"./index-Ci1b9Vw9.js";const s=e=>t({url:"/setmeal/page",method:"get",params:e}),r=e=>t({url:"/setmeal",method:"delete",params:{ids:e}}),m=e=>t({url:"/setmeal",method:"put",data:{...e}}),l=e=>t({url:"/setmeal",method:"post",data:{...e}}),o=e=>t({url:`/setmeal/${e}`,method:"get"}),u=e=>t({url:`/setmeal/status/${e.status}`,method:"post",params:{id:e.ids}}),d=e=>t({url:"/category/list",method:"get",params:{...e}});export{r as a,l as b,d,m as e,s as g,o as q,u as s};
+//# sourceMappingURL=setMeal-C9q41xB8.js.map
