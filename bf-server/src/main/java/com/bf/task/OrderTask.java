@@ -22,19 +22,20 @@ public class OrderTask {
      * 处理支付超时订单
      */
     @Scheduled(cron = "0 * * * * ?")
-    public void processTimeoutOrder(){
-        log.info("处理支付超时订单：{}", new Date());
-        LocalDateTime time = LocalDateTime.now().plusMinutes(-15);
+    public void processTimeoutOrder() {
+        LocalDateTime time = LocalDateTime.now().minusMinutes(15);
         List<Orders> ordersList = orderMapper.getByStatusAndOrderTime(Orders.PENDING_PAYMENT, time);
-        if(ordersList!=null && ordersList.size()>0)
-        {
-            for(Orders orders: ordersList)
-            {
-                orders.setStatus(Orders.CANCELLED);
-                orders.setCancelReason("支付超时，自动取消");
-                orders.setCancelTime(LocalDateTime.now());
-                orderMapper.update(orders);
-            }
+        if (ordersList == null || ordersList.isEmpty()) {
+            log.debug("No timeout payment orders to process.");
+            return;
+        }
+
+        log.info("处理支付超时订单：{}条", ordersList.size());
+        for (Orders orders : ordersList) {
+            orders.setStatus(Orders.CANCELLED);
+            orders.setCancelReason("支付超时，自动取消");
+            orders.setCancelTime(LocalDateTime.now());
+            orderMapper.update(orders);
         }
     }
 

@@ -56,7 +56,8 @@ public class UserServiceImpl extends ServiceImpl<DpUserMapper, User> implements 
         stringRedisTemplate.opsForValue().set(RedisConstants.LOGIN_CODE_KEY + phone, code,
                 RedisConstants.LOGIN_CODE_TTL, TimeUnit.MINUTES);
         log.info("验证码为：{}",code);
-        return Dp_Result.ok();
+        // 便于前端本地联调：直接返回验证码
+        return Dp_Result.ok(code);
     }
 
     /**

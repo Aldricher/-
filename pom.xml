@@ -20,13 +20,14 @@
     <properties>
         <java.version>17</java.version>
         <mybatis.plus>3.5.6</mybatis.plus>
-        <lombok>1.18.30</lombok>
+        <lombok>1.18.38</lombok>
         <fastjson>1.2.83</fastjson>
         <commons.lang3>3.14.0</commons.lang3>
         <druid>1.2.20</druid>
         <pagehelper>2.1.0</pagehelper>
         <aliyun.sdk.oss>3.17.4</aliyun.sdk.oss>
-        <knife4j>3.0.3</knife4j>
+        <knife4j>4.4.0</knife4j>
+        <swagger.annotations>1.5.22</swagger.annotations>
         <aspectj>1.9.21</aspectj>
         <jjwt>0.12.5</jjwt>
         <jaxb-api>2.4.0-b180830.0359</jaxb-api>
@@ -74,8 +75,14 @@
 
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
-                <artifactId>knife4j-spring-boot-starter</artifactId>
+                <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
                 <version>${knife4j}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.swagger</groupId>
+                <artifactId>swagger-annotations</artifactId>
+                <version>${swagger.annotations}</version>
             </dependency>
 
             <dependency>

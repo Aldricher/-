@@ -115,10 +115,16 @@ const pollSeckillOrder = async (
 // 获取店铺详情
 const queryShopById = async (shopId) => {
   try {
-    const { data } = await getShopById(shopId)
-    console.log('getShopByIddata', data)
-    data.images = data.images.split(',')
-    shop.value = data
+    const res = await getShopById(shopId)
+    if (!res?.success || !res?.data) {
+      throw new Error(res?.errorMsg || 'query shop by id failed')
+    }
+    const shopData = { ...res.data }
+    shopData.images =
+      typeof shopData.images === 'string' && shopData.images.trim().length > 0
+        ? shopData.images.split(',').filter(Boolean)
+        : []
+    shop.value = shopData
   } catch (error) {
     console.error(error)
     ElMessage.error('获取店铺详情失败')

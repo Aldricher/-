@@ -1,2 +1,0 @@
-import{a8 as o,c as e,a,t as c,o as s,_}from"./index-Ci1b9Vw9.js";const n="/assets/table_empty-CkqX8PP_.png",i="/assets/search_table_empty-Bo2iR-hF.png",r={class:"empty-box"},p={class:"img-box"},m={key:0,src:n,alt:""},l={key:1,src:i},d=o({__name:"index",props:{isSearch:{type:Boolean,default:!1}},setup(t){return(h,y)=>(s(),e("div",r,[a("div",p,[t.isSearch?(s(),e("img",l)):(s(),e("img",m)),a("p",null,c(t.isSearch?"Sorry，木有找到您搜索的内容哦~":"这里空空如也~"),1)])]))}}),g=_(d,[["__scopeId","data-v-ee33a1a7"]]);export{g as E};
-//# sourceMappingURL=index-B0Hdz3Z0.js.map

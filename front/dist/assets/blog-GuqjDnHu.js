@@ -1,2 +1,0 @@
-import{i as e}from"./request-DU6miQ58.js";function s(o){return e({url:"/upload/blog",method:"post",data:o})}const a=o=>e.get("/shop/of/name",{params:{name:o}}),g=o=>e.post("/blog",o),n=o=>e.delete("/upload/blog/delete",{params:{name:o}}),p=o=>e.get("/blog/"+o),c=o=>e.get("/blog/likes/"+o),r=o=>e.put("/blog/like/"+o),d=o=>e.get("/follow/or/not/"+o),i=(o,l)=>e.put("/follow/"+o+"/"+l);export{c as a,g as c,n as d,i as f,p as g,d as i,r as l,a as q,s as u};
-//# sourceMappingURL=blog-GuqjDnHu.js.map

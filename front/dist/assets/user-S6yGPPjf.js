@@ -1,2 +1,0 @@
-import{aA as a,r}from"./index-Ci1b9Vw9.js";const v=a("Hmdp-User",()=>{const e=r(""),s=t=>{console.log("设置token:",t),e.value=t,console.log("当前token:",e.value)},l=()=>(console.log("获取token:",e.value),e.value),o=r({}),u=()=>o.value,c=t=>o.value=t,n=()=>{o.value={}};return{token:e,setToken:s,getToken:l,userInfo:o,getUserInfo:u,setUserInfo:c,resetUserInfo:n,logout:()=>{s(""),n()}}},{persist:!0});export{v as useUserStore};
-//# sourceMappingURL=user-S6yGPPjf.js.map

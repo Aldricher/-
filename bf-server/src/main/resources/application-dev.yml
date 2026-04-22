@@ -1,22 +1,31 @@
 hmdp:
   image-upload-dir: D:\\java_idea\\dp__takeout\\blog-food-platform\\front\\src\\hmdp\\assets\\imgs\\
 
+spring:
+  rabbitmq:
+    host: localhost
+    port: 61672
+    virtual-host: /
+    username: itheima
+    password: 123321
+
 sky:
   datasource:
     takeout:
       driver-class-name: com.mysql.cj.jdbc.Driver
       url: jdbc:mysql://localhost:3306/sky_take_out?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
       username: root
-      password: 1234
+      password: 234501
     hmdp:
       driver-class-name: com.mysql.cj.jdbc.Driver
       url: jdbc:mysql://localhost:3306/hmdp?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
       username: root
-      password: 1234
+      password: 234501
   redis:
     enabled: true
     host: localhost
     port: 6379
+    password: 234501
     database: 10
   wechat:
     appid: wxbe53449f15a9ac23

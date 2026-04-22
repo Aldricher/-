@@ -5,12 +5,14 @@ import { useMessageStore } from '@hmdp/stores'
 
 const router = useRouter()
 const messageStore = useMessageStore()
+
 defineProps({
   activeBtn: {
     type: Number,
     default: 1
   }
 })
+
 const toPage = (i) => {
   if (i === 0) {
     router.push('/blogEdit')
@@ -47,7 +49,7 @@ const toPage = (i) => {
       <div class="foot-text">地图</div>
     </div>
     <div class="foot-box foot-add" @click="toPage(0)">
-      <div class="add-btn-circle">＋</div>
+      <div class="add-btn-circle">+</div>
     </div>
     <div
       class="foot-box"
@@ -79,12 +81,15 @@ const toPage = (i) => {
   font-size: 22px;
   transition: transform 0.15s;
 }
+
 .active .foot-view :deep(.el-icon) {
   transform: scale(1.18);
 }
+
 .active .foot-text {
   position: relative;
 }
+
 .active .foot-text::after {
   content: '';
   display: block;
@@ -94,9 +99,11 @@ const toPage = (i) => {
   border-radius: 1px;
   margin: 2px auto 0;
 }
+
 .foot-add {
   position: relative;
 }
+
 .add-btn-circle {
   width: 48px;
   height: 48px;
@@ -106,7 +113,7 @@ const toPage = (i) => {
   font-size: 28px;
   line-height: 48px;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(255,102,51,0.4);
+  box-shadow: 0 2px 8px rgba(255, 102, 51, 0.4);
   margin-top: -16px;
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@hmdp/stores'
 import { streamFetch } from '@/utils/stream'
 
@@ -20,6 +20,11 @@ let cancelStream = null
 
 const toggle = () => {
   visible.value = !visible.value
+}
+
+const openFromHome = () => {
+  visible.value = true
+  scrollToBottom()
 }
 
 const scrollToBottom = () => {
@@ -72,6 +77,14 @@ const clearHistory = () => {
   loading.value = false
   sessionId.value = newSessionId()
 }
+
+onMounted(() => {
+  window.addEventListener('hmdp-open-ai-assistant', openFromHome)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hmdp-open-ai-assistant', openFromHome)
+})
 </script>
 
 <template>

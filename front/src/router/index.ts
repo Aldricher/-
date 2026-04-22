@@ -7,10 +7,8 @@ import SkyLayout from '@sky/layout/index.vue'
 NProgress.configure({ showSpinner: false })
 
 const routes: RouteRecordRaw[] = [
-  // Root
   { path: '/', redirect: '/index' },
 
-  // ── hmdp routes ──────────────────────────────────────────
   {
     path: '/login',
     name: 'HmdpLogin',
@@ -41,7 +39,6 @@ const routes: RouteRecordRaw[] = [
   { path: '/message/chat/:userId', component: () => import('@hmdp/views/message/PrivateChat.vue') },
   { path: '/message/shop/:shopId', component: () => import('@hmdp/views/message/ShopMessage.vue') },
 
-  // ── sky-admin routes (all prefixed with /admin) ───────────
   {
     path: '/admin/login',
     component: () => import('@sky/views/login/index.vue'),
@@ -120,8 +117,6 @@ const routes: RouteRecordRaw[] = [
       }
     ]
   },
-
-  // Fallback
   { path: '/:pathMatch(.*)*', redirect: '/index' }
 ]
 
@@ -134,14 +129,12 @@ const router = createRouter({
   routes
 })
 
-// hmdp routes that require auth
 const hmdpAuthRoutes = ['/InfoEdit', '/blogEdit', '/blogDetail', '/InfoOther', '/message']
 
 router.beforeEach((to, _from, next) => {
   NProgress.start()
 
   if (to.path.startsWith('/admin')) {
-    // sky-admin guard: check cookie token
     if (Cookies.get('token') || to.meta.notNeedAuth) {
       next()
     } else {
@@ -150,10 +143,8 @@ router.beforeEach((to, _from, next) => {
     return
   }
 
-  // hmdp guard: check pinia store token
   const needsAuth = hmdpAuthRoutes.some((r) => to.path.startsWith(r))
   if (needsAuth) {
-    // lazy import to avoid pinia-not-initialized error
     import('@hmdp/stores/modules/user').then(({ useUserStore }) => {
       const store = useUserStore()
       if (!store.token) {
@@ -172,7 +163,7 @@ router.afterEach((to) => {
   NProgress.done()
   document.title = to.path.startsWith('/admin')
     ? ((to.meta.title as string) || '商家后台管理')
-    : '乐享智能生活平台'
+    : '悦生活智能服务平台'
 })
 
 export default router

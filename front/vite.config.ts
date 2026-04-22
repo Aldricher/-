@@ -38,8 +38,9 @@ export default defineConfig({
     }
   },
   server: {
-    host: '0.0.0.0',
-    port: 5173,
+    host: '127.0.0.1',
+    port: 3000,
+    strictPort: false,
     proxy: {
       // hmdp 后端：/api → localhost:8080（去掉 /api 前缀）
       '/api': {

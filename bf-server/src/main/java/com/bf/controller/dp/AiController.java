@@ -1,6 +1,8 @@
 package com.bf.controller.dp;
 
 import com.bf.service.dp_service.IAiService;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -18,10 +20,13 @@ public class AiController {
      * 多轮对话（SSE）
      * 请求体：{ "message": "...", "sessionId": "..." }
      */
-    @PostMapping(value = "/chat")
+    @PostMapping(value = "/chat", produces = "text/event-stream;charset=UTF-8")
     public SseEmitter chat(@RequestBody Map<String, String> body) {
         String message = body.get("message");
         String sessionId = body.get("sessionId");
+        if (StrUtil.isBlank(sessionId)) {
+            sessionId = IdUtil.fastSimpleUUID();
+        }
         return aiService.chat(message, sessionId);
     }
 

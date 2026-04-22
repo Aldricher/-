@@ -13,30 +13,52 @@ spring:
       database: ${sky.redis.database}
       timeout: 10s
   rabbitmq:
-    host: 192.168.100.128 # 你的虚拟机IP
-    port: 5672 # 端口
-    virtual-host: /hm-dp # 虚拟主机
-    username: wuyanzu # 用户名
-    password: 123321 # 密码
+    host: localhost
+    port: 5672
+    virtual-host: /
+    username: itheima
+    password: 123321
     listener:
       simple:
-        prefetch: 5 # # 每次单个线程只能获取5条消息，处理完成才能获取下一个消息
-        acknowledge-mode: auto # 自动ack  当业务正常执行时则自动返回ack.  当业务出现异常时，根据异常判断返回不同结果
+        prefetch: 5
+        acknowledge-mode: auto
         retry:
-          enabled: true # 开启消费者失败重试
-          initial-interval: 1000ms # 初始的失败等待时长为1秒
-          multiplier: 1 # 失败的等待时长倍数，下次等待时长 = multiplier * last-interval（类似csma-cd）
-          max-attempts: 3 # 最大重试次数
-          stateless: false # true无状态；false有状态。如果业务中包含事务，这里改为false
+          enabled: true
+          initial-interval: 1000ms
+          multiplier: 1
+          max-attempts: 3
+          stateless: false
   ai:
-    openai:
-      api-key: sk-507701f06c1c4b838d6e2556d92f18ac
-      base-url: https://dashscope.aliyuncs.com/compatible-mode
+    dashscope:
+      api-key: "sk-95d501546ee041419030264bed5274a7"
+      base-url: https://dashscope.aliyuncs.com
       chat:
         options:
+          connect-timeout: 300000
+          read-timeout: 300000
           model: qwen-plus
-          temperature: 0.8
+    # Keep OpenAI-compatible wiring for existing spring-ai-openai starter
+    openai:
+      api-key: ${spring.ai.dashscope.api-key}
+      base-url: ${spring.ai.dashscope.base-url}/compatible-mode
+      chat:
+        options:
+          model: ${spring.ai.dashscope.chat.options.model}
 
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+
+knife4j:
+  enable: true
+
+management:
+  health:
+    rabbit:
+      enabled: false
 
 logging:
   level:
@@ -48,13 +70,9 @@ logging:
 
 sky:
   jwt:
-    # 设置jwt签名加密时使用的秘钥
     admin-secret-key: itcast
-    # 设置jwt过期时间
     admin-ttl: 7200000
-    # 设置前端传递过来的令牌名称
     admin-token-name: token
-    # 登录用户
     user-secret-key: itheima
     user-ttl: 7200000
     user-token-name: authentication

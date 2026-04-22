@@ -1,6 +1,6 @@
 <template>
   <router-view />
-  <AiAssistant v-if="!route.path.startsWith('/admin')" />
+  <AiAssistant v-if="route.path === '/index'" />
 </template>
 
 <script setup lang="ts">

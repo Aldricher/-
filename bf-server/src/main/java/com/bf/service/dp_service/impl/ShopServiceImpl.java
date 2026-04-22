@@ -55,8 +55,8 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
         // 调用解决缓存击穿的方法
         CacheClient cacheClient = new CacheClient(stringRedisTemplate);
-        Shop shop = cacheClient.handleCacheBreakdown(RedisConstants.CACHE_SHOP_KEY, id, Shop.class,
-                this::getById, RedisConstants.CACHE_SHOP_TTL, TimeUnit.SECONDS);
+        Shop shop = cacheClient.handleCachePenetration(RedisConstants.CACHE_SHOP_KEY, id, Shop.class,
+                this::getById, RedisConstants.CACHE_SHOP_TTL, TimeUnit.MINUTES);
         if (Objects.isNull(shop)) {
             return Dp_Result.fail("店铺不存在");
         }

@@ -5,8 +5,11 @@ import com.bf.interceptor.JwtTokenUserInterceptor;
 import com.bf.interceptor.LoginInterceptor;
 import com.bf.interceptor.RefreshTokenInterceptor;
 import com.bf.json.JacksonObjectMapper;
-import lombok.extern.slf4j.Slf4j;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,22 +18,13 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupport;
-import springfox.documentation.builders.ApiInfoBuilder;
-import springfox.documentation.builders.PathSelectors;
-import springfox.documentation.builders.RequestHandlerSelectors;
-import springfox.documentation.service.ApiInfo;
-import springfox.documentation.spi.DocumentationType;
-import springfox.documentation.spring.web.plugins.Docket;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
-/**
- * 配置类，注册web层相关组件
- */
 @Configuration
 @Slf4j
-public class WebMvcConfiguration extends WebMvcConfigurationSupport {
+public class WebMvcConfiguration implements WebMvcConfigurer {
 
     @Resource
     private JwtTokenAdminInterceptor jwtTokenAdminInterceptor;
@@ -44,18 +38,14 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
     @Value("${hmdp.image-upload-dir}")
     private String imageUploadDir;
 
-    /**
-     * 注册自定义拦截器
-     */
-    protected void addInterceptors(InterceptorRegistry registry) {
-        log.info("开始注册自定义拦截器...");
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        log.info("register interceptors");
 
-        // takeout 管理端
         registry.addInterceptor(jwtTokenAdminInterceptor)
                 .addPathPatterns("/admin/**")
                 .excludePathPatterns("/admin/employee/login");
 
-        // takeout 用户端（精确路径，不影响 dp 的 /user/**）
         registry.addInterceptor(jwtTokenUserInterceptor)
                 .addPathPatterns(
                         "/user/user/**",
@@ -67,16 +57,30 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
                         "/user/shop/**",
                         "/user/shoppingCart/**"
                 )
-                .excludePathPatterns("/user/user/login", "/user/shop/status");
+                .excludePathPatterns(
+                        "/user/user/login",
+                        "/user/shop/status",
+                        "/user/category/list",
+                        "/user/dish/list",
+                        "/user/setmeal/list",
+                        "/user/setmeal/dish/**"
+                );
 
-        // dp 点评：刷新token（拦截所有，order=0）
         registry.addInterceptor(new RefreshTokenInterceptor(stringRedisTemplate))
                 .addPathPatterns("/**")
                 .order(0);
 
-        // dp 点评：登录校验（order=1）
         registry.addInterceptor(new LoginInterceptor())
                 .excludePathPatterns(
+                        "/doc.html",
+                        "/doc.html/**",
+                        "/webjars/**",
+                        "/v3/api-docs",
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/favicon.ico",
+                        "/error",
                         "/user/login",
                         "/user/code",
                         "/blog/hot",
@@ -84,6 +88,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
                         "/shop-type/**",
                         "/upload/**",
                         "/voucher/**",
+                        "/ai/**",
                         "/imgs/**",
                         "/blogs/**",
                         "/admin/**",
@@ -99,47 +104,41 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
                 )
                 .order(1);
     }
-    /**
-     * 通过knife4j生成接口文档
-     * @return
-     */
+
     @Bean
-    public Docket docket() {
-        ApiInfo apiInfo = new ApiInfoBuilder()
-                .title("苍穹外卖项目接口文档")
-                .version("2.0")
-                .description("苍穹外卖项目接口文档")
-                .build();
-        Docket docket = new Docket(DocumentationType.SWAGGER_2)
-                .apiInfo(apiInfo)
-                .select()
-                .apis(RequestHandlerSelectors.basePackage("com.bf.controller"))
-                .paths(PathSelectors.any())
-                .build();
-        return docket;
+    public OpenAPI openAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("Blog Food API Docs")
+                        .version("2.0")
+                        .description("Blog Food API Docs"));
     }
 
-    /**
-     * 设置静态资源映射
-     * @param registry
-     */
-    protected void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/doc.html").addResourceLocations("classpath:/META-INF/resources/");
-        registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
-        registry.addResourceHandler("/imgs/**").addResourceLocations("file:" + imageUploadDir);
-        registry.addResourceHandler("/blogs/**").addResourceLocations("file:" + imageUploadDir + "blogs/");
+    @Bean
+    public GroupedOpenApi defaultGroupedOpenApi() {
+        return GroupedOpenApi.builder()
+                .group("default")
+                .pathsToMatch("/**")
+                .build();
     }
-    /**
-     * 扩展 springMVC消息转换器
-     */
+
     @Override
-    protected void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
-        log.info("扩展消息转换器...");
-        //创建消息转换器对象
-        MappingJackson2HttpMessageConverter messageConverter = new MappingJackson2HttpMessageConverter();
-        //设置对象转换器，底层使用Jackson将Java对象转为json
-        messageConverter.setObjectMapper(new JacksonObjectMapper());
-        //将上面的消息转换器对象追加到mvc框架的转换器集合中  0表示优先级 数组的最前面
-        converters.add(0,messageConverter);
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/imgs/**")
+                .addResourceLocations("file:" + imageUploadDir);
+        registry.addResourceHandler("/blogs/**")
+                .addResourceLocations("file:" + imageUploadDir + "blogs/");
+    }
+
+    @Override
+    public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
+        // Keep Spring Boot's default converter order.
+        // Otherwise byte[] responses (e.g. springdoc /v3/api-docs) may be serialized
+        // by Jackson as Base64 text instead of raw JSON bytes.
+        for (HttpMessageConverter<?> converter : converters) {
+            if (converter instanceof MappingJackson2HttpMessageConverter jacksonConverter) {
+                jacksonConverter.setObjectMapper(new JacksonObjectMapper());
+            }
+        }
     }
 }
